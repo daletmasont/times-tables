@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Times Tables">
-<meta name="app-version" content="2026.11.18a">
+<meta name="app-version" content="2026.11.26a">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-512.png">
 <title>Times Tables Quest</title>
@@ -279,6 +279,17 @@ input.txt{height:52px;border-radius:14px;border:1px solid var(--line);background
 .album .s small{position:absolute;bottom:3px;right:6px;font-size:12px;font-weight:900;color:var(--rc)}
 .rarh{display:flex;align-items:center;gap:8px;margin-top:20px;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:var(--rc)}
 .rarh span{color:var(--muted,#aaa);font-weight:700;letter-spacing:0;text-transform:none;font-size:14px}
+.album .s{cursor:pointer;transition:transform .12s}
+.album .s:active{transform:scale(.92)}
+.pack .b .stkname{font-weight:900;font-size:20px;color:#fff}
+.stkzoom{display:none;position:fixed;inset:0;z-index:70;background:rgba(10,6,30,.82);align-items:center;justify-content:center;padding:20px}
+.stkzoom.on{display:flex}
+.stkzoom .zc{width:min(340px,86vw);border-radius:30px;background:#1b1640;border:5px solid var(--rc);box-shadow:0 0 50px var(--rc);text-align:center;padding:28px 18px 22px;animation:zoomin .35s cubic-bezier(.3,1.5,.5,1)}
+.stkzoom .ze{font-size:min(170px,40vw);line-height:1.1;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+.stkzoom .zn{font-size:30px;font-weight:900;color:#fff;margin-top:6px}
+.stkzoom .zr{font-weight:900;letter-spacing:3px;text-transform:uppercase;color:var(--rc);margin-top:4px}
+.stkzoom .zx{color:#c9c3e6;font-size:15px;margin-top:10px}
+@keyframes zoomin{from{transform:scale(.3);opacity:0}}
 </style>
 </head>
 <body>
@@ -509,6 +520,8 @@ input.txt{height:52px;border-radius:14px;border:1px solid var(--line);background
     <div id="albumBody"></div>
   </div>
 </section>
+
+<div class="stkzoom" id="stkZoom"><div class="zc" id="stkZoomCard"></div></div>
 
 <!-- PARENT -->
 <section class="screen" id="parent">
@@ -1601,6 +1614,7 @@ const STK = [
   ..."🐉 🦄 👾 🤖 👽 🧙 🥷 🦸 🔥 💎".split(" ").map(e => [e, "e"]),
   ..."👑 🌌 ☄️ 🎆".split(" ").map(e => [e, "l"])
 ];
+const STK_NAME = {"🐸": "Froggy", "🐶": "Puppy", "🐱": "Kitty", "🐼": "Panda", "🐨": "Koala", "🐯": "Tiger", "🦊": "Fox", "🐷": "Piggy", "🐵": "Monkey", "🐧": "Penguin", "🐢": "Turtle", "🐙": "Octopus", "🦀": "Crab", "🐠": "Tropical Fish", "🐝": "Bee", "🦋": "Butterfly", "🍕": "Pizza", "🍔": "Burger", "🍩": "Doughnut", "🍦": "Ice Cream", "⚽": "Football", "🏀": "Basketball", "🎮": "Game Controller", "🎧": "Headphones", "🛹": "Skateboard", "🚲": "Bike", "🎸": "Guitar", "🎲": "Dice", "🧩": "Puzzle Piece", "🪁": "Kite", "🦈": "Shark", "🦅": "Eagle", "🦉": "Owl", "🐺": "Wolf", "🦁": "Lion", "🦖": "T-Rex", "🦕": "Brachiosaurus", "🚀": "Rocket", "🛸": "UFO", "🏎️": "Race Car", "🚁": "Helicopter", "⚡": "Lightning Bolt", "🌋": "Volcano", "🌪️": "Tornado", "🎯": "Bullseye", "🏆": "Trophy", "🐉": "Dragon", "🦄": "Unicorn", "👾": "Space Invader", "🤖": "Robot", "👽": "Alien", "🧙": "Wizard", "🥷": "Ninja", "🦸": "Superhero", "🔥": "Fireball", "💎": "Diamond", "👑": "Golden Crown", "🌌": "Galaxy", "☄️": "Comet", "🎆": "Fireworks"};
 const STK_DAY = 5, STK_MIN_Q = 10, STK_MIN_ACC = .6;
 function stickerCount(p){ return STK.filter(([e]) => p.stickers && p.stickers[e]).length; }
 function earnSticker(n, acc){
@@ -1623,7 +1637,7 @@ function stickerPackHtml(r){
   if (r.why === "cap") return '<div class="pill stknote">📒 That\'s all ' + STK_DAY + ' sticker packs for today. More tomorrow!</div>';
   const R = RARITY[r.rar];
   return '<div class="pack" id="pack" style="--rc:' + R.col + '"><div class="in"><div class="f"><span class="big">🎁</span>Sticker pack!<span style="font-size:15px;opacity:.9">Tap to open</span></div>' +
-    '<div class="b"><div class="stk">' + r.em + '</div><div class="rar">' + R.name + '</div><div class="nw">' + (r.isNew ? "NEW!" : "You have " + r.n) + '</div></div></div></div>' +
+    '<div class="b"><div class="stk">' + r.em + '</div><div class="stkname">' + esc(STK_NAME[r.em] || "") + '</div><div class="rar">' + R.name + '</div><div class="nw">' + (r.isNew ? "NEW!" : "You have " + r.n) + '</div></div></div></div>' +
     '<div class="muted small" style="margin-top:8px">' + (r.left ? r.left + " more pack" + (r.left === 1 ? "" : "s") + " to win today" : "Last pack for today!") + '</div>';
 }
 function renderStickers(){
@@ -1632,7 +1646,7 @@ function renderStickers(){
   $("#albumBody").innerHTML = ["l", "e", "r", "c"].map(r => {
     const list = STK.filter(s => s[1] === r), have = list.filter(s => S.stickers[s[0]]).length;
     return '<div class="rarh" style="--rc:' + RARITY[r].col + '">' + RARITY[r].name + ' <span>' + have + "/" + list.length + '</span></div><div class="album">' +
-      list.map(([e]) => { const h = S.stickers[e]; return '<div class="s' + (h ? "" : " no") + '" style="--rc:' + RARITY[r].col + '">' + (h ? e : "❔") + (h && h.n > 1 ? "<small>×" + h.n + "</small>" : "") + "</div>"; }).join("") + "</div>";
+      list.map(([e]) => { const h = S.stickers[e]; return '<div class="s' + (h ? "" : " no") + '" data-stk="' + e + '" data-r="' + r + '" style="--rc:' + RARITY[r].col + '">' + (h ? e : "❔") + (h && h.n > 1 ? "<small>×" + h.n + "</small>" : "") + "</div>"; }).join("") + "</div>";
   }).join("");
 }
 
@@ -2088,6 +2102,16 @@ document.addEventListener("click", e => {
     if (go.dataset.go === "board"){ boardReturn = $(".screen.on").id === "login" ? "login" : "home"; boardTab = "week"; show("board"); if (backend) syncNow().then(() => { if ($("#board").classList.contains("on")) renderBoard(); }); return; }
     show(go.dataset.go); return;
   }
+  const sz = e.target.closest("#album .s[data-stk], .album .s[data-stk]");
+  if (sz){
+    const em = sz.dataset.stk, r = sz.dataset.r, h = S.stickers[em], col = RARITY[r].col;
+    const card = $("#stkZoomCard"); card.style.setProperty("--rc", col);
+    card.innerHTML = h
+      ? '<div class="ze">' + em + '</div><div class="zn">' + esc(STK_NAME[em] || "") + '</div><div class="zr">' + RARITY[r].name + '</div><div class="zx">' + (h.n > 1 ? "You have " + h.n + " · " : "") + "Found " + new Date(h.t).toLocaleDateString(undefined, { day: "numeric", month: "short" }) + '</div><div class="zx">Tap to close</div>'
+      : '<div class="ze" style="filter:grayscale(1) brightness(.6)">❔</div><div class="zn">Mystery sticker</div><div class="zr">' + RARITY[r].name + '</div><div class="zx">Keep winning packs to find it!</div><div class="zx">Tap to close</div>';
+    $("#stkZoom").classList.add("on"); sfx.tap(); return;
+  }
+  if (e.target.closest("#stkZoom")){ $("#stkZoom").classList.remove("on"); return; }
   const pk = e.target.closest("#pack");
   if (pk){ if (!pk.classList.contains("open")){ pk.classList.add("open"); setTimeout(() => { sfx.win(); confetti(pk.style.getPropertyValue("--rc").trim() === RARITY.l.col ? 260 : pk.style.getPropertyValue("--rc").trim() === RARITY.e.col ? 160 : 70); }, 450); } return; }
   const pl = e.target.closest("[data-player]"); if (pl){ login(pl.dataset.player); return; }
