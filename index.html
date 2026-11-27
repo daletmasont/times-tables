@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Times Tables">
-<meta name="app-version" content="2026.11.27a">
+<meta name="app-version" content="2026.11.27b">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-512.png">
 <title>Times Tables Quest</title>
@@ -244,8 +244,10 @@ input.txt{height:52px;border-radius:14px;border:1px solid var(--line);background
 .avgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:18px}
 .avgrid button{aspect-ratio:1;border-radius:16px;background:var(--card);border:2px solid var(--line);font-size:34px}
 .avgrid button.on{border-color:var(--yellow);background:rgba(255,210,63,.2)}
-.tabs4{grid-template-columns:repeat(4,1fr)}
+.tabs4{grid-template-columns:repeat(5,1fr)}
 .tabs4 button{height:54px;font-size:16px}
+.brow.tap{cursor:pointer}.brow.tap:active{background:rgba(255,255,255,.06)}
+.stkprev{display:flex;gap:2px;font-size:22px;margin-top:4px;flex-wrap:wrap}
 .brow{display:flex;align-items:center;gap:14px;padding:14px 6px;border-bottom:1px solid var(--line)}
 .brow:last-child{border:0}
 .brow .rk{width:44px;text-align:center;font-family:"Lilita One";font-size:28px;color:var(--mute)}
@@ -259,7 +261,7 @@ input.txt{height:52px;border-radius:14px;border:1px solid var(--line);background
 .pchip.on{border-color:var(--yellow);background:rgba(255,210,63,.18)}
 .topicons{display:flex;gap:12px}
 @media (max-width:700px){#home .top{flex-wrap:wrap}#home .top .spacer{display:none}#home .topicons{width:100%;justify-content:space-between;margin-top:6px}}
-@media (max-width:560px){.tabs4{grid-template-columns:repeat(2,1fr)}.avgrid{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:560px){.tabs4{grid-template-columns:repeat(2,1fr)}.tabs4 button:last-child{grid-column:1/-1}.avgrid{grid-template-columns:repeat(4,1fr)}}
 /* stickers */
 .pack{margin:22px auto 0;width:min(240px,62vw);aspect-ratio:3/4;perspective:900px;cursor:pointer}
 .pack .in{position:relative;width:100%;height:100%;transition:transform .9s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
@@ -452,6 +454,7 @@ input.txt{height:52px;border-radius:14px;border:1px solid var(--line);background
     <button data-tab="all">All time</button>
     <button data-tab="blitz">Blitz record</button>
     <button data-tab="acc">Accuracy</button>
+    <button data-tab="stk">📒 Stickers</button>
   </div>
   <div class="champ" id="boardChamp" style="display:none"></div>
   <div class="card" style="margin-top:16px"><div id="boardList"></div></div>
@@ -512,8 +515,8 @@ input.txt{height:52px;border-radius:14px;border:1px solid var(--line);background
 <!-- STICKERS -->
 <section class="screen" id="stickers">
   <div class="row top">
-    <button class="iconbtn" data-go="home" aria-label="Back">⬅️</button>
-    <h1>Sticker book</h1>
+    <button class="iconbtn" id="stkBack" aria-label="Back">⬅️</button>
+    <h1 id="stkTitle">Sticker book</h1>
   </div>
   <div class="card" style="margin-top:18px">
     <div class="muted" id="albumSub"></div>
@@ -1640,13 +1643,17 @@ function stickerPackHtml(r){
     '<div class="b"><div class="stk">' + r.em + '</div><div class="stkname">' + esc(STK_NAME[r.em] || "") + '</div><div class="rar">' + R.name + '</div><div class="nw">' + (r.isNew ? "NEW!" : "You have " + r.n) + '</div></div></div></div>' +
     '<div class="muted small" style="margin-top:8px">' + (r.left ? r.left + " more pack" + (r.left === 1 ? "" : "s") + " to win today" : "Last pack for today!") + '</div>';
 }
+let VIEW = null, stkReturn = "home";
 function renderStickers(){
-  const got = stickerCount(S);
-  $("#albumSub").textContent = got + " of " + STK.length + " collected. Win a pack by getting " + Math.round(STK_MIN_ACC * 100) + "%+ on a game of " + STK_MIN_Q + "+ questions (up to " + STK_DAY + " a day). Perfect games find rarer stickers!";
+  const P = VIEW && PL[VIEW] ? PL[VIEW] : S; if (!P){ show("login"); return; }
+  const mine = S && P.id === S.id;
+  $("#stkTitle").textContent = mine ? "Sticker book" : F.roster[P.id].avatar + " " + F.roster[P.id].name + "'s stickers";
+  const got = stickerCount(P);
+  $("#albumSub").textContent = got + " of " + STK.length + " collected." + (mine ? "" : " Tap a sticker to see it bigger.") + (!mine ? "" : " Win a pack by getting " + Math.round(STK_MIN_ACC * 100) + "%+ on a game of " + STK_MIN_Q + "+ questions (up to " + STK_DAY + " a day). Perfect games find rarer stickers!");
   $("#albumBody").innerHTML = ["l", "e", "r", "c"].map(r => {
-    const list = STK.filter(s => s[1] === r), have = list.filter(s => S.stickers[s[0]]).length;
+    const list = STK.filter(s => s[1] === r), have = list.filter(s => P.stickers[s[0]]).length;
     return '<div class="rarh" style="--rc:' + RARITY[r].col + '">' + RARITY[r].name + ' <span>' + have + "/" + list.length + '</span></div><div class="album">' +
-      list.map(([e]) => { const h = S.stickers[e]; return '<div class="s' + (h ? "" : " no") + '" data-stk="' + e + '" data-r="' + r + '" style="--rc:' + RARITY[r].col + '">' + (h ? e : "❔") + (h && h.n > 1 ? "<small>×" + h.n + "</small>" : "") + "</div>"; }).join("") + "</div>";
+      list.map(([e]) => { const h = P.stickers[e]; return '<div class="s' + (h ? "" : " no") + '" data-stk="' + e + '" data-r="' + r + '" style="--rc:' + RARITY[r].col + '">' + (h ? e : "❔") + (h && h.n > 1 ? "<small>×" + h.n + "</small>" : "") + "</div>"; }).join("") + "</div>";
   }).join("");
 }
 
@@ -1817,6 +1824,11 @@ function boardRows(tab){
     if (tab === "week"){ val = weekPoints(p); label = val.toLocaleString(); sub = "pts"; }
     else if (tab === "all"){ val = p.lifetime; label = val.toLocaleString(); sub = "pts"; }
     else if (tab === "blitz"){ const t = p.best.blitz_type || 0, m = p.best.blitz_mc || 0; val = Math.max(t, m); label = val || "–"; sub = val ? (t >= m ? "typed" : "choice") : ""; }
+    else if (tab === "stk"){
+      const cnt = { l: 0, e: 0, r: 0, c: 0 }; STK.forEach(([e2, r2]) => { if (p.stickers && p.stickers[e2]) cnt[r2]++; });
+      val = cnt.c + cnt.r + cnt.e + cnt.l; label = val; sub = "of " + STK.length;
+      return { id, name: r.name, avatar: r.avatar, val, label, sub, stk: true, cnt, best: STK.filter(([e2]) => p.stickers && p.stickers[e2]).slice(-6).reverse().map(x => x[0]) };
+    }
     else { val = ac.a >= 20 ? ac.acc : 0; label = ac.a >= 20 ? Math.round(ac.acc * 100) + "%" : "–"; sub = ac.a >= 20 ? ac.a + " answered" : "needs 20 answers"; }
     return { id, name: r.name, avatar: r.avatar, val, label, sub, streak: dayStreak(p), mastered: masteredCount(p), badges: badgeTotal(p), stickers: stickerCount(p) };
   }).sort((a, b) => b.val - a.val || a.name.localeCompare(b.name));
@@ -1830,14 +1842,17 @@ function renderBoard(){
   $("#boardList").innerHTML = rows.length ? rows.map((r, i) => {
     if (r.val !== prev){ rank = i; prev = r.val; }
     const medal = r.val > 0 ? (["🥇","🥈","🥉"][rank] || (rank + 1)) : "–";
+    if (r.stk) return '<div class="brow tap' + (S && r.id === S.id ? " me" : "") + '" data-viewstk="' + r.id + '"><div class="rk">' + medal + '</div><div class="av">' + r.avatar + '</div><div style="flex:1;min-width:0"><div class="nm">' + esc(r.name) + '</div><div class="sub">' +
+      ["l", "e", "r", "c"].map(k => '<span style="color:' + RARITY[k].col + ';white-space:nowrap">' + {l:"🟡",e:"🟣",r:"🔵",c:"⚪"}[k] + " " + r.cnt[k] + "</span>").join("  ") + '</div><div class="stkprev">' + (r.best.join("") || '<span class="muted small">No stickers yet</span>') + '</div></div><div class="sc">' + r.label + '<small>' + r.sub + '</small></div></div>';
     return '<div class="brow' + (S && r.id === S.id ? " me" : "") + '"><div class="rk">' + medal + '</div><div class="av">' + r.avatar + '</div><div style="flex:1;min-width:0"><div class="nm">' + esc(r.name) + (champIds.includes(r.id) ? " 👑" : "") + '</div><div class="sub">🔥 ' + r.streak + ' day streak · ⭐ ' + r.mastered + ' mastered · 🏅 ' + r.badges + ' badge' + (r.badges === 1 ? '' : 's') + ' · 📒 ' + r.stickers + '</div></div><div class="sc">' + r.label + '<small>' + r.sub + '</small></div></div>';
   }).join("") : '<div class="muted">No players yet.</div>';
-  $("#boardNote").textContent = (boardTab === "week" ? "This week resets every Monday. " : "") + (backend ? "Everyone on your family code is here. 🔄 to refresh." : rows.length > 1 ? "Players on this device. Turn on online saving to include other devices." : "Add more players (Parent Zone) or connect online saving to compete!");
+  $("#boardNote").textContent = (boardTab === "stk" ? "Tap a player to see their sticker book. " : "") + (boardTab === "week" ? "This week resets every Monday. " : "") + (backend ? "Everyone on your family code is here. 🔄 to refresh." : rows.length > 1 ? "Players on this device. Turn on online saving to include other devices." : "Add more players (Parent Zone) or connect online saving to compete!");
 }
 
 /* ---------- rendering ---------- */
 function show(id){
-  if (!S && ["home","progress","results","quiz","learn","stickers"].includes(id)) id = "login";
+  if (!S && ["home","progress","results","quiz","learn"].includes(id)) id = "login";
+  if (id === "stickers" && !S && !(VIEW && PL[VIEW])) id = "login";
   $$(".screen").forEach(s => s.classList.toggle("on", s.id === id));
   window.scrollTo(0, 0);
   if (id === "login") renderLogin();
@@ -2099,12 +2114,17 @@ document.addEventListener("click", e => {
   const go = e.target.closest("[data-go]");
   if (go){
     sfx.tap();
+    if (go.dataset.go === "stickers"){ VIEW = null; stkReturn = "home"; }
     if (go.dataset.go === "board"){ boardReturn = $(".screen.on").id === "login" ? "login" : "home"; boardTab = "week"; show("board"); if (backend) syncNow().then(() => { if ($("#board").classList.contains("on")) renderBoard(); }); return; }
     show(go.dataset.go); return;
   }
+  const vs = e.target.closest("[data-viewstk]");
+  if (vs){ VIEW = vs.dataset.viewstk; stkReturn = "board"; sfx.tap(); show("stickers"); return; }
+  if (e.target.closest("#stkBack")){ sfx.tap(); const back = stkReturn; VIEW = null; stkReturn = "home"; show(back === "board" ? "board" : (S ? "home" : "login")); return; }
   const sz = e.target.closest("#album .s[data-stk], .album .s[data-stk]");
   if (sz){
-    const em = sz.dataset.stk, r = sz.dataset.r, h = S.stickers[em], col = RARITY[r].col;
+    const VP = VIEW && PL[VIEW] ? PL[VIEW] : S;
+    const em = sz.dataset.stk, r = sz.dataset.r, h = VP.stickers[em], col = RARITY[r].col;
     const card = $("#stkZoomCard"); card.style.setProperty("--rc", col);
     card.innerHTML = h
       ? '<div class="ze">' + em + '</div><div class="zn">' + esc(STK_NAME[em] || "") + '</div><div class="zr">' + RARITY[r].name + '</div><div class="zx">' + (h.n > 1 ? "You have " + h.n + " · " : "") + "Found " + new Date(h.t).toLocaleDateString(undefined, { day: "numeric", month: "short" }) + '</div><div class="zx">Tap to close</div>'
