@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Times Tables">
-<meta name="app-version" content="2026.11.26a">
+<meta name="app-version" content="2026.11.27a">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-512.png">
 <title>Times Tables Quest</title>
@@ -1609,12 +1609,12 @@ const RARITY = {
   l: { name: "Legendary", col: "#ffb300" }
 };
 const STK = [
-  ..."🐸 🐶 🐱 🐼 🐨 🐯 🦊 🐷 🐵 🐧 🐢 🐙 🦀 🐠 🐝 🦋 🍕 🍔 🍩 🍦 ⚽ 🏀 🎮 🎧 🛹 🚲 🎸 🎲 🧩 🪁".split(" ").map(e => [e, "c"]),
-  ..."🦈 🦅 🦉 🐺 🦁 🦖 🦕 🚀 🛸 🏎️ 🚁 ⚡ 🌋 🌪️ 🎯 🏆".split(" ").map(e => [e, "r"]),
-  ..."🐉 🦄 👾 🤖 👽 🧙 🥷 🦸 🔥 💎".split(" ").map(e => [e, "e"]),
-  ..."👑 🌌 ☄️ 🎆".split(" ").map(e => [e, "l"])
+  ..."🐸 🐶 🐱 🐼 🐨 🐯 🦊 🐷 🐵 🐧 🐢 🐙 🦀 🐠 🐝 🦋 🍕 🍔 🍩 🍦 ⚽ 🏀 🎮 🎧 🛹 🚲 🎸 🎲 🧩 🪁 🐰 🐹 🐮 🐔 🐻 🐳 🐬 🦔 🐌 🐞 🍟 🌭 🌮 🍿 🧁 🍪 🍉 🍓 🏈 🎾 ⚾ 🏓 🎨 📚 ✏️ 🎈 🪀 🧸 🛴 🥁".split(" ").map(e => [e, "c"]),
+  ..."🦈 🦅 🦉 🐺 🦁 🦖 🦕 🚀 🛸 🏎️ 🚁 ⚡ 🌋 🌪️ 🎯 🏆 🐊 🦍 🐆 🦏 🦂 🕷️ 🐍 🦩 🚂 🚒 ⛵ 🏰 🗿 🎳 🧲 🔭".split(" ").map(e => [e, "r"]),
+  ..."🐉 🦄 👾 🤖 👽 🧙 🥷 🦸 🔥 💎 🧛 🧟 🧞 🧜 🦹 💀 🪐 🌈 🎃 ⚔️".split(" ").map(e => [e, "e"]),
+  ..."👑 🌌 ☄️ 🎆 💰 🪙 🌟 🔱".split(" ").map(e => [e, "l"])
 ];
-const STK_NAME = {"🐸": "Froggy", "🐶": "Puppy", "🐱": "Kitty", "🐼": "Panda", "🐨": "Koala", "🐯": "Tiger", "🦊": "Fox", "🐷": "Piggy", "🐵": "Monkey", "🐧": "Penguin", "🐢": "Turtle", "🐙": "Octopus", "🦀": "Crab", "🐠": "Tropical Fish", "🐝": "Bee", "🦋": "Butterfly", "🍕": "Pizza", "🍔": "Burger", "🍩": "Doughnut", "🍦": "Ice Cream", "⚽": "Football", "🏀": "Basketball", "🎮": "Game Controller", "🎧": "Headphones", "🛹": "Skateboard", "🚲": "Bike", "🎸": "Guitar", "🎲": "Dice", "🧩": "Puzzle Piece", "🪁": "Kite", "🦈": "Shark", "🦅": "Eagle", "🦉": "Owl", "🐺": "Wolf", "🦁": "Lion", "🦖": "T-Rex", "🦕": "Brachiosaurus", "🚀": "Rocket", "🛸": "UFO", "🏎️": "Race Car", "🚁": "Helicopter", "⚡": "Lightning Bolt", "🌋": "Volcano", "🌪️": "Tornado", "🎯": "Bullseye", "🏆": "Trophy", "🐉": "Dragon", "🦄": "Unicorn", "👾": "Space Invader", "🤖": "Robot", "👽": "Alien", "🧙": "Wizard", "🥷": "Ninja", "🦸": "Superhero", "🔥": "Fireball", "💎": "Diamond", "👑": "Golden Crown", "🌌": "Galaxy", "☄️": "Comet", "🎆": "Fireworks"};
+const STK_NAME = {"🐸": "Froggy", "🐶": "Puppy", "🐱": "Kitty", "🐼": "Panda", "🐨": "Koala", "🐯": "Tiger", "🦊": "Fox", "🐷": "Piggy", "🐵": "Monkey", "🐧": "Penguin", "🐢": "Turtle", "🐙": "Octopus", "🦀": "Crab", "🐠": "Tropical Fish", "🐝": "Bee", "🦋": "Butterfly", "🍕": "Pizza", "🍔": "Burger", "🍩": "Doughnut", "🍦": "Ice Cream", "⚽": "Football", "🏀": "Basketball", "🎮": "Game Controller", "🎧": "Headphones", "🛹": "Skateboard", "🚲": "Bike", "🎸": "Guitar", "🎲": "Dice", "🧩": "Puzzle Piece", "🪁": "Kite", "🦈": "Shark", "🦅": "Eagle", "🦉": "Owl", "🐺": "Wolf", "🦁": "Lion", "🦖": "T-Rex", "🦕": "Brachiosaurus", "🚀": "Rocket", "🛸": "UFO", "🏎️": "Race Car", "🚁": "Helicopter", "⚡": "Lightning Bolt", "🌋": "Volcano", "🌪️": "Tornado", "🎯": "Bullseye", "🏆": "Trophy", "🐉": "Dragon", "🦄": "Unicorn", "👾": "Space Invader", "🤖": "Robot", "👽": "Alien", "🧙": "Wizard", "🥷": "Ninja", "🦸": "Superhero", "🔥": "Fireball", "💎": "Diamond", "👑": "Golden Crown", "🌌": "Galaxy", "☄️": "Comet", "🎆": "Fireworks", "🐰": "Bunny", "🐹": "Hamster", "🐮": "Cow", "🐔": "Chicken", "🐻": "Bear", "🐳": "Whale", "🐬": "Dolphin", "🦔": "Hedgehog", "🐌": "Snail", "🐞": "Ladybird", "🍟": "Fries", "🌭": "Hot Dog", "🌮": "Taco", "🍿": "Popcorn", "🧁": "Cupcake", "🍪": "Cookie", "🍉": "Watermelon", "🍓": "Strawberry", "🏈": "American Football", "🎾": "Tennis Ball", "⚾": "Baseball", "🏓": "Ping Pong", "🎨": "Paint Palette", "📚": "Books", "✏️": "Pencil", "🎈": "Balloon", "🪀": "Yo-Yo", "🧸": "Teddy", "🛴": "Scooter", "🥁": "Drum", "🐊": "Crocodile", "🦍": "Gorilla", "🐆": "Leopard", "🦏": "Rhino", "🦂": "Scorpion", "🕷️": "Spider", "🐍": "Snake", "🦩": "Flamingo", "🚂": "Steam Train", "🚒": "Fire Engine", "⛵": "Sailboat", "🏰": "Castle", "🗿": "Stone Head", "🎳": "Bowling", "🧲": "Magnet", "🔭": "Telescope", "🧛": "Vampire", "🧟": "Zombie", "🧞": "Genie", "🧜": "Merperson", "🦹": "Supervillain", "💀": "Skull", "🪐": "Ringed Planet", "🌈": "Rainbow", "🎃": "Pumpkin", "⚔️": "Crossed Swords", "💰": "Treasure Bag", "🪙": "Gold Coin", "🌟": "Glowing Star", "🔱": "Trident"};
 const STK_DAY = 5, STK_MIN_Q = 10, STK_MIN_ACC = .6;
 function stickerCount(p){ return STK.filter(([e]) => p.stickers && p.stickers[e]).length; }
 function earnSticker(n, acc){
